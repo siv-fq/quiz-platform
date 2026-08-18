@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { del } from "@vercel/blob";
 import { buildResultPdf } from "@/lib/pdf";
 import { sendResultEmail } from "@/lib/email";
-import { notifySlack } from "@/lib/slack";
 import { MCQ_QUESTIONS } from "@/lib/questions";
 
 export const runtime = "nodejs";
@@ -108,13 +107,6 @@ export async function POST(req: NextRequest) {
 
   const results = await Promise.allSettled([
     sendResultEmail({ name, email, bodyHtml, attachments }),
-    // notifySlack({
-    //   name,
-    //   email,
-    //   mcqScoreLine: scoreLine,
-    //   tabSwitchWarnings: tabSwitchWarnings || 0,
-    //   attachments,
-    // }),
   ]);
 
   const emailFailed = results[0].status === "rejected";
@@ -124,14 +116,7 @@ export async function POST(req: NextRequest) {
       "[submit] email failed:",
       (results[0] as PromiseRejectedResult).reason,
     );
-  // if (slackFailed)
-  //   console.error(
-  //     "[submit] slack failed:",
-  //     (results[1] as PromiseRejectedResult).reason,
-  //   );
 
-  // Best-effort cleanup of the temporary Blob files now that they're emailed/posted.
-  // If this fails for any reason, it's not fatal — it just leaves a file in Blob storage.
   await Promise.allSettled(
     blobUrlsToClean.map((url) => del(url).catch(() => null)),
   );
