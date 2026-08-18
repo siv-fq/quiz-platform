@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: #f4f6fb;
+  color: #12141c;
+}
+
+/* Disable text selection during the test to discourage casual copy-paste of questions */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
